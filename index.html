@@ -511,5 +511,28 @@ hr.sep { border: none; height: 1px; background: var(--border); margin: 0; }
     </div>
 </footer>
 
+<script>
+(function () {
+  var links = document.querySelectorAll('a[href^="#"]');
+  for (var i = 0; i < links.length; i++) {
+    (function (link) {
+      link.addEventListener('click', function (e) {
+        var id = link.getAttribute('href');
+        if (id && id.length > 1) {
+          var el = document.querySelector(id);
+          if (el) {
+            e.preventDefault();
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', id);
+            }
+          }
+        }
+      });
+    })(links[i]);
+  }
+})();
+</script>
+
 </body>
 </html>
