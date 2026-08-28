@@ -513,6 +513,26 @@ hr.sep { border: none; height: 1px; background: var(--border); margin: 0; }
 
 <script>
 (function () {
+  var NAV_OFFSET = 84;
+
+  function easeInOutQuad(t) {
+    return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+  }
+
+  function smoothScrollTo(targetY, duration) {
+    var startY = window.pageYOffset || document.documentElement.scrollTop;
+    var diff = targetY - startY;
+    var startTime = null;
+    function step(now) {
+      if (startTime === null) startTime = now;
+      var elapsed = now - startTime;
+      var t = Math.min(elapsed / duration, 1);
+      window.scrollTo(0, startY + diff * easeInOutQuad(t));
+      if (t < 1) window.requestAnimationFrame(step);
+    }
+    window.requestAnimationFrame(step);
+  }
+
   var links = document.querySelectorAll('a[href^="#"]');
   for (var i = 0; i < links.length; i++) {
     (function (link) {
@@ -522,7 +542,8 @@ hr.sep { border: none; height: 1px; background: var(--border); margin: 0; }
           var el = document.querySelector(id);
           if (el) {
             e.preventDefault();
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            var top = el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - NAV_OFFSET;
+            smoothScrollTo(Math.max(top, 0), 700);
             if (window.history && window.history.replaceState) {
               window.history.replaceState(null, '', id);
             }
